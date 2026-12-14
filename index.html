@@ -2,6 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
+<!-- 14/12/2026 (JFD : « le corps de l'appli apparaît en premier, puis une seconde après l'intro ») — écran de la couleur
+     de l'animation d'ouverture posé dès la première ligne, retiré quand l'animation démarre (ou quand le voile d'accès
+     s'affiche, ou au plus tard après 5 s) : l'outil n'apparaît plus avant l'intro. -->
+<style>html.fi-cache::after{content:"";position:fixed;inset:0;z-index:2147482999;background:#0F2238}</style>
+<script>(function(){try{if(sessionStorage.getItem('fidal.intro.plume')==='1')return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;var d=document.documentElement;d.classList.add('fi-cache');setTimeout(function(){d.classList.remove('fi-cache')},5000)}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>PLUME — Statuts de SCI · FIDAL Notaires</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2078%2078%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27bg%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2316314f%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23091525%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2778%27%20height%3D%2778%27%20rx%3D%2714%27%20fill%3D%27url%28%23bg%29%27%2F%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%236DD5DC%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M39%2013%20L56%2049%20L46%2060%20L32%2060%20L22%2049%20Z%27%2F%3E%3Cline%20x1%3D%2739%27%20y1%3D%2713%27%20x2%3D%2739%27%20y2%3D%2740%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2739%27%20cy%3D%2743.5%27%20r%3D%274.6%27%20fill%3D%27%23E3CC7A%27%2F%3E%3C%2Fsvg%3E" />
@@ -795,8 +800,9 @@ syncImmo();syncDemem();syncOffice();updateGuards();
 <script>
 (function(){
   var CLE = 'fidal.intro.plume';
-  try { if (sessionStorage.getItem(CLE) === '1') return; } catch (e) {}
-  if (window.VUE_RELAIS || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  function decouvrir(){ document.documentElement.classList.remove('fi-cache'); }
+  try { if (sessionStorage.getItem(CLE) === '1') { decouvrir(); return; } } catch (e) {}
+  if (window.VUE_RELAIS || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { decouvrir(); return; }
   var fait = false;
   function voileVisible(){
     var ids = ['acces-voile', 'voile'];
@@ -814,15 +820,15 @@ syncImmo();syncDemem();syncOffice();updateGuards();
   function jouer(){
     if (fait) return; fait = true;
     try { sessionStorage.setItem(CLE, '1'); } catch (e) {}
-    var i = document.getElementById('fidal-intro'); if (!i) return;
-    i.hidden = false; i.classList.add('fi-joue');
+    var i = document.getElementById('fidal-intro'); if (!i) { decouvrir(); return; }
+    i.hidden = false; i.classList.add('fi-joue'); decouvrir();
     setTimeout(function(){ i.classList.add('fi-part'); }, 1700);
     setTimeout(function(){ i.hidden = true; i.classList.remove('fi-joue', 'fi-part'); }, 2600);
   }
   // première vérification après le chargement (le voile d'accès se pose au démarrage des outils qui en ont un)
   function suivre(){
-    var t = setInterval(function(){ if (pret()) { clearInterval(t); jouer(); } }, 150);
-    setTimeout(function(){ clearInterval(t); }, 120000);
+    var t = setInterval(function(){ if (pret()) { clearInterval(t); jouer(); } else if (voileVisible()) decouvrir(); }, 150);
+    setTimeout(function(){ clearInterval(t); decouvrir(); }, 120000);
   }
   if (document.readyState === 'complete') setTimeout(suivre, 300); else window.addEventListener('load', function(){ setTimeout(suivre, 300); });
 })();
